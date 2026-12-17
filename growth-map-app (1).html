@@ -1,0 +1,385 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Alembic Growth Map</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: level-anchored two-track grid, with a tabbed tool shell above it. */
+:root{
+  --bg:#FAFAFB; --surface:#FFFFFF; --surface-2:#F5F3F9; --line:#E4E1EC; --line-strong:#C9C4D8;
+  --fg:#16151A; --muted:#6B6878; --accent:#6845B9; --accent-bright:#A581FD; --accent-soft:#F2ECFE;
+  --ic:#6845B9; --mgr:#3A3846; --ok:#2E7D5B; --warn:#9A6A1B; --on-accent:#FFFFFF;
+  --display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121117; --surface:#1A1922; --surface-2:#22202C; --line:#2E2B3A; --line-strong:#423E52;
+  --fg:#ECEBF0; --muted:#9D99AC; --accent:#B79BFF; --accent-bright:#A581FD; --accent-soft:#251F36;
+  --ic:#B79BFF; --mgr:#C4C0D0; --ok:#6DCFA3; --warn:#E0B169; --on-accent:#17131F; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#121117; --surface:#1A1922; --surface-2:#22202C; --line:#2E2B3A; --line-strong:#423E52;
+  --fg:#ECEBF0; --muted:#9D99AC; --accent:#B79BFF; --accent-bright:#A581FD; --accent-soft:#251F36;
+  --ic:#B79BFF; --mgr:#C4C0D0; --ok:#6DCFA3; --warn:#E0B169; --on-accent:#17131F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+h1,h2,h3,.dsp{font-family:var(--display);text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);max-width:68ch;margin:8px 0 0}
+
+/* header */
+header{padding-block:28px 0}
+h1{font-size:clamp(26px,4.2vw,36px);font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:20px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input[type=text],select{font:inherit;font-size:13px;color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;min-width:0;width:100%}
+input[type=text]:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12px;font-weight:500;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip:hover{border-color:var(--line-strong);color:var(--fg)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-bright);color:var(--accent);font-weight:600}
+
+/* tabs */
+nav.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:26px;overflow-x:auto}
+nav.tabs button{font-family:var(--display);font-size:14px;font-weight:600;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent-bright)}
+section.view{padding-block:26px 0}
+
+/* map */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:6px}
+.tag.ic{background:var(--accent-soft);color:var(--ic)}
+.tag.mgr{background:var(--surface-2);color:var(--mgr)}
+.lvlrow{display:grid;grid-template-columns:44px 1fr 34px 1fr;gap:10px;align-items:stretch;margin-bottom:10px}
+.lvlno{display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:19px;font-weight:700;color:var(--accent);background:var(--surface-2);border-radius:var(--r);font-variant-numeric:tabular-nums}
+.swap{display:flex;align-items:center;justify-content:center;color:var(--accent-bright);font-size:17px;font-weight:600}
+.pos{text-align:left;width:100%;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ic);border-radius:var(--r);padding:12px 13px;cursor:pointer;display:block;min-width:0}
+.pos.m{border-left-color:var(--mgr)}
+.pos:hover{border-color:var(--line-strong);border-left-color:var(--accent-bright)}
+.pos[aria-expanded=true]{background:var(--accent-soft);border-color:var(--accent-bright);border-left-color:var(--accent-bright)}
+.pos .t{display:block;font-family:var(--display);font-weight:600;font-size:14.5px}
+.pos .c{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.pos .w{display:block;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.prof{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.pill{font-size:10.5px;font-weight:600;background:var(--surface-2);color:var(--muted);border-radius:5px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.empty{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:12.5px;font-style:italic;padding:12px;text-align:center}
+.detail{grid-column:1/-1;background:var(--surface);border:1px solid var(--accent-bright);border-radius:var(--r);padding:16px 17px;margin-top:-2px}
+.detail h3{font-size:15px;font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:13px}
+.dax{border-top:2px solid var(--line);padding-top:9px;min-width:0}
+.dax .ax{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dax .rn{font-family:var(--display);font-size:13.5px;font-weight:600;color:var(--accent);margin-top:3px}
+.dax .rd{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;display:grid;gap:9px}
+.foot p{margin:0;font-size:12.5px;color:var(--muted);max-width:92ch}
+.foot b{color:var(--fg);font-weight:600}
+
+/* assess */
+.asscols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px}
+.axrow{border-top:1px solid var(--line);padding:14px 0}
+.axrow:first-of-type{border-top:none;padding-top:4px}
+.axhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.axname{font-family:var(--display);font-size:14.5px;font-weight:600}
+.axkind{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.scale{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.dot{font:inherit;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;width:34px;height:32px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);cursor:pointer}
+.dot:hover{border-color:var(--accent-bright)}
+.dot[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.marks{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap;font-size:12px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.03em}
+.b-at{background:var(--accent-soft);color:var(--accent)}
+.b-up{background:rgba(46,125,91,.13);color:var(--ok)}
+.b-gap{background:rgba(154,106,27,.14);color:var(--warn)}
+.expect{font-size:12px;color:var(--muted)}
+.sum{position:sticky;top:12px}
+.sumline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sumline:last-child{border-bottom:none}
+.sumline b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.plan{margin-top:14px}
+.plan h3{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.planitem{margin-top:10px;padding-left:11px;border-left:2px solid var(--accent-bright)}
+.planitem .pa{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.planitem .pr{font-family:var(--display);font-size:13.5px;font-weight:600;margin-top:2px}
+.planitem .pd{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+.btn{font:inherit;font-family:var(--display);font-size:13px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 15px;cursor:pointer;margin-top:15px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line-strong)}
+
+/* competencies */
+.axblock{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.axbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 15px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.axbar .n{font-family:var(--display);font-size:14.5px;font-weight:700}
+.lock{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:5px}
+.lock.own{background:var(--accent-soft);color:var(--accent)}
+.lock.fixed{background:transparent;color:var(--muted);border:1px solid var(--line-strong)}
+.axblurb{padding:11px 15px 0;font-size:12.5px;color:var(--muted)}
+.rung{display:grid;grid-template-columns:30px 118px 1fr;gap:11px;padding:11px 15px;border-top:1px solid var(--line);align-items:start}
+.rung:first-of-type{border-top:none}
+.rung .num{font-family:var(--display);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.rung .nm{font-family:var(--display);font-weight:600}
+.rung .de{font-size:12.5px;color:var(--muted);min-width:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;z-index:20}
+@media (max-width:860px){
+  .asscols{grid-template-columns:1fr}
+  .sum{position:static}
+  .lvlrow{grid-template-columns:36px 1fr;gap:8px}
+  .swap{grid-column:1;justify-content:center;font-size:14px}
+  .lvlno{grid-row:span 1}
+  .rung{grid-template-columns:26px 1fr;gap:4px 10px}
+  .rung .de{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Alembic</div>
+  <h1>Growth Map</h1>
+  <p class="lede">Two tracks on the leveling spine our compensation partner uses. Both reach level 8 — neither track is ahead of the other, and pay follows level, not whether you manage people. Careers here aren't a climb: you move sideways as often as up, and moving across isn't losing your place.</p>
+
+  <div class="ctrls">
+    <div class="field" style="flex:1 1 150px"><label for="team">Team</label><input type="text" id="team" value="Science"></div>
+    <div class="field" style="flex:1 1 150px"><label for="role">IC role noun</label><input type="text" id="role" value="Scientist"></div>
+    <div class="field" style="flex:2 1 260px"><label>Presets</label><div class="presets" id="presets"></div></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-map" aria-selected="true">Map</button>
+  <button role="tab" id="t-assess" aria-selected="false">Assess</button>
+  <button role="tab" id="t-comp" aria-selected="false">Competencies</button>
+</nav>
+
+<section class="view" id="v-map">
+  <div class="legend">
+    <span class="tag ic">Individual contributor · leverage from expertise</span>
+    <span class="tag mgr">Management · leverage from people you develop</span>
+  </div>
+  <div id="grid"></div>
+  <div class="foot">
+    <p><b>Read it across, not down.</b> The ↔ marks every level where both tracks exist and you can move sideways. IC → manager is not always a promotion; manager → IC is not a demotion.</p>
+    <p><b>Tech Lead is a role, not a level.</b> An IC at level 4–6 can hold it: they sequence work for others and mentor, without owning performance. Taking it doesn't change level or pay; handing it back isn't a step down.</p>
+    <p>VP and Exec sit on a separate leveling guide and are out of scope here. Levels 7 and 8 are an Alembic extension to the guide, pending sign-off from the compensation partner.</p>
+  </div>
+</section>
+
+<section class="view" id="v-assess" hidden>
+  <div class="asscols">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="ctrls" style="margin:0">
+          <div class="field" style="flex:1 1 150px"><label for="atrack">Track</label><select id="atrack"><option value="ic">Individual contributor</option><option value="mgr">Management</option></select></div>
+          <div class="field" style="flex:2 1 220px"><label for="alevel">Current position</label><select id="alevel"></select></div>
+        </div>
+        <p class="expect" style="margin:13px 0 0">Set where this person is <b>today</b> on each axis. Nothing is saved anywhere but this browser — it never leaves your machine.</p>
+      </div>
+      <div class="card" id="axes"></div>
+    </div>
+    <div>
+      <div class="card sum">
+        <h2 style="font-size:15px;font-weight:700">Where they stand</h2>
+        <div id="summary" style="margin-top:11px"></div>
+        <div class="plan" id="plan"></div>
+        <button class="btn" id="copy">Copy for 1:1 notes</button>
+        <button class="btn ghost" id="reset">Reset ratings</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-comp" hidden>
+  <p class="lede" style="margin-bottom:18px">Five axes, five ratings each. Each rating includes the ones below it. Craft is the team's to rewrite. Execution, People and Influence are identical for every team at Alembic — that is what makes a level mean the same thing across the company, and what keeps compensation defensible.</p>
+  <div id="comp"></div>
+</section>
+</div>
+
+<script>
+const AX=[
+ {k:'craft',n:'Craft',own:'own',bl:'Depth in your discipline and command of the tools your team works in.',r:[
+  ['Applies',"Applies established methods and the team's existing tooling correctly. Notices when something looks wrong and raises it rather than working around it."],
+  ['Specializes','Is the go-to person for one or more methods or domains. Chooses an approach independently and defends it under challenge.'],
+  ['Validates','Designs the check, not just the output. Builds the test that would prove the work wrong, and reports uncertainty honestly.'],
+  ['Masters',"Deep command of the craft end to end. Gets called in when something doesn't add up and nobody knows why — and finds the reason."],
+  ['Creates','Invents methods that become how the company works, or that others in the field adopt. Extends what the craft can do.']]},
+ {k:'frame',n:'Problem Framing',own:'part',bl:'Turning an ambiguous request into a tractable problem with a defined bar for success.',r:[
+  ['Clarifies','Restates the problem before starting. Asks the questions that surface what is actually being asked.'],
+  ['Frames','Converts a vague request into a specific, answerable question — and sets the success metric before doing the work, not after.'],
+  ['Recognizes',"Sees when a new problem is an old problem in disguise, and — harder — when it isn't. Reuses what exists instead of rebuilding it."],
+  ['Scopes','Decides which problems are worth solving and which are traps. Kills weak framings early, including their own.'],
+  ['Sets direction','Defines what the team should be working on twelve-plus months out. Finds the question nobody thought to ask.']]},
+ {k:'exec',n:'Execution',own:'fixed',bl:'Prioritization, planning, and trade-offs. How work becomes something that ships.',r:[
+  ['Delivers','Completes defined work on a predictable cadence. Flags blockers early — when a deadline slips, the manager hears it from them first.'],
+  ['Distills','Pulls concrete tasks out of a messy discussion and sequences them without being asked to.'],
+  ['Prioritizes','Makes the quality-versus-speed trade-off explicitly, says which one they chose and why, and revisits it when the facts change.'],
+  ['Plans','Plans multi-quarter work across dependencies. Makes tough calls without agonizing. Replans when reality moves instead of defending the plan.'],
+  ['Allocates',"Runs a portfolio of bets, resources them against company goals, and kills the ones that aren't working."]]},
+ {k:'people',n:'People',own:'fixed',bl:"Everyone teaches. How you make the people around you better. Carta's leveling doesn't grade this — it is ours to own.",r:[
+  ['Learns','Learns fast from others, asks for help early, and gives feedback upward.'],
+  ['Supports','Unblocks teammates before being asked. Reviews others’ work carefully enough to catch real problems.'],
+  ['Teaches',"Mentors others and writes down what they know so it outlives them. Doesn't feel entitled to anyone's time."],
+  ['Coordinates','Coordinates a group toward an outcome. Gives direct feedback and moderates disagreement without letting it stall the work.'],
+  ['Manages','Owns hiring, performance, growth, and the health of a team. Says the hard thing early and in private.']]},
+ {k:'infl',n:'Influence',own:'fixed',bl:'Scope of impact. This axis cuts across all four above.',r:[
+  ['Project','Impact on their own work and the people who consume it directly.'],
+  ['Team','Impact across their own team, not just their own piece of it.'],
+  ['Multiple teams','Impact across functions, not just their own.'],
+  ['Company','Shapes company direction. Trusted in front of customers and the executive team.'],
+  ['Field','Impact beyond Alembic — the standards, tools or practice that others in the field adopt.']]}];
+
+const IC=[
+ [1,'Associate {r}','IC1','Entry',[1,1,1,1,1],"Entry point. You have the fundamentals and you're learning how we work. Work arrives defined, you finish it, and you ask early instead of guessing."],
+ [2,'{r} I','IC2','Developing',[1,1,2,1,1],'You apply our established methods to routine problems. You pull your own tasks out of a discussion instead of waiting for a list.'],
+ [3,'{r} II','IC3','Proficient',[1,2,2,2,1],'You run problems of moderate scope without check-ins. You restate a fuzzy ask as a defined question before you start, and you unblock teammates.'],
+ [4,'Senior {r} I','IC4','Skilled',[2,2,2,2,2],'You are the go-to person for a method or a domain. You choose the approach yourself and defend it under challenge.'],
+ [5,'Senior {r} II','IC5','Advanced',[2,3,3,3,2],'You see when a new problem is an old one in disguise. You make the quality-versus-speed call out loud, and you mentor.'],
+ [6,'Staff {r}','IC6','Expert',[3,3,3,3,3],'Your work crosses team lines. You design the check, not just the output, and you build the test that would prove your own work wrong.'],
+ [7,'Principal {r}','IC7','Authority',[4,4,4,3,4],"You get called in when things don't add up and nobody knows why. You kill weak framings early — including your own."],
+ [8,'Distinguished {r}','IC8','Leading Authority',[5,5,4,4,5],'You create the methods other people adopt. You define what the team should be working on twelve-plus months out.']];
+
+const MGR=[
+ [4,'Team Lead, {t}','MGR4','Team Lead',[2,2,3,4,2],"First people responsibility, usually two to four people. Still hands-on. You coordinate and give feedback; you don't own performance yet."],
+ [5,'Manager, {t}','MGR5','Manager',[3,3,3,5,3],'You own hiring, performance, and growth for a team. Player-coach — you still do the work, and at this size that is the job, not a temporary inconvenience.'],
+ [6,'Senior Manager, {t}','MGR6','Senior Manager',[3,4,4,5,3],'Two or more teams, possibly through other leads. You plan across quarters and dependencies, and you decide what the team does not do.'],
+ [7,'Director, {t}','MGR7','Director',[3,4,4,5,4],'You run a broad functional area, likely through managers. Other functions build their plans against yours, so your plans have to be real.'],
+ [8,'Senior Director, {t}','MGR8','Senior Director',[4,4,5,5,4],"You run a portfolio of bets across areas, resource them against company goals, and kill the ones that aren't working."]];
+
+const PRESETS=[['Science','Scientist'],['Engineering','Engineer'],['Field Science','Field Scientist'],['Design','Designer'],['Marketing','Marketer'],['Customer Success','Specialist'],['Tech Ops','Engineer'],['People','Partner']];
+const KIND={own:['Team-owned','own'],part:['Partly team-owned','own'],fixed:['Company-wide','fixed']};
+const S={team:'Science',role:'Scientist',track:'ic',level:4,open:null,ratings:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const name=(tpl)=>tpl.replace('{r}',S.role||'Role').replace('{t}',S.team||'Team');
+const row=(arr,l)=>arr.find(x=>x[0]===l);
+
+try{const v=JSON.parse(localStorage.getItem('alembic-growth-map')||'{}');Object.assign(S,v);}catch(e){}
+function save(){try{localStorage.setItem('alembic-growth-map',JSON.stringify({team:S.team,role:S.role,track:S.track,level:S.level,ratings:S.ratings}));}catch(e){}}
+
+/* ---------- map ---------- */
+function posCard(d,isM){
+  const prof=AX.map((a,i)=>`<span class="pill">${a.n.split(' ')[0]} ${d[4][i]}</span>`).join('');
+  const on=S.open===d[2];
+  return `<button class="pos${isM?' m':''}" data-code="${d[2]}" aria-expanded="${on}">
+    <span class="t">${esc(name(d[1]))}</span>
+    <span class="c">${d[2]} · ${esc(d[3])}</span>
+    <span class="w">${esc(d[5])}</span>
+    <span class="prof">${prof}</span></button>`;
+}
+function detail(d){
+  const ax=AX.map((a,i)=>{const n=d[4][i];return `<div class="dax"><div class="ax">${a.n}</div><div class="rn">${n} · ${a.r[n-1][0]}</div><div class="rd">${esc(a.r[n-1][1])}</div></div>`;}).join('');
+  return `<div class="detail"><h3>${esc(name(d[1]))} — what each axis means here</h3><div class="dgrid">${ax}</div></div>`;
+}
+function drawMap(){
+  let h='';
+  for(let l=1;l<=8;l++){
+    const ic=row(IC,l), mg=row(MGR,l);
+    h+=`<div class="lvlrow"><div class="lvlno">${l}</div><div>${posCard(ic,false)}</div>`;
+    h+=`<div class="swap">${mg?'↔':''}</div>`;
+    h+=`<div>${mg?posCard(mg,true):`<div class="empty">${l===1?'No management role below level 4':''}</div>`}</div>`;
+    if(S.open&&(ic[2]===S.open||(mg&&mg[2]===S.open)))h+=detail(ic[2]===S.open?ic:mg);
+    h+='</div>';
+  }
+  $('grid').innerHTML=h;
+  $('grid').querySelectorAll('.pos').forEach(b=>b.onclick=()=>{S.open=S.open===b.dataset.code?null:b.dataset.code;drawMap();});
+}
+
+/* ---------- assess ---------- */
+function levels(){return S.track==='ic'?IC:MGR;}
+function fillLevels(){
+  const cur=levels();
+  if(!row(cur,S.level))S.level=cur[0][0];
+  $('alevel').innerHTML=cur.map(d=>`<option value="${d[0]}"${d[0]===S.level?' selected':''}>${esc(name(d[1]))} · ${d[2]}</option>`).join('');
+}
+function expected(l){const d=row(levels(),l);return d?d[4]:null;}
+function drawAxes(){
+  const exp=expected(S.level), nxt=expected(S.level+1);
+  $('axes').innerHTML=AX.map((a,i)=>{
+    const cur=S.ratings[a.k]??exp[i];
+    const dots=a.r.map((_,j)=>`<button class="dot" data-ax="${a.k}" data-v="${j+1}" aria-pressed="${cur===j+1}" title="${esc(a.r[j][0])}">${j+1}</button>`).join('');
+    let badge;
+    if(cur>exp[i])badge='<span class="badge b-up">Above level</span>';
+    else if(cur<exp[i])badge='<span class="badge b-gap">Below level</span>';
+    else badge='<span class="badge b-at">At level</span>';
+    const need=nxt?` · next level expects ${nxt[i]} · ${nxt[i]>5?'—':a.r[nxt[i]-1][0]}`:' · top of the map';
+    return `<div class="axrow"><div class="axhead"><span class="axname">${a.n}</span><span class="axkind">${KIND[a.own][0]}</span></div>
+      <div class="scale">${dots}</div>
+      <div class="marks">${badge}<span class="expect">This level expects ${exp[i]} · ${a.r[exp[i]-1][0]}${need}</span></div>
+      <div class="rd" style="font-size:12px;color:var(--muted);margin-top:6px">${esc(a.r[cur-1][1])}</div></div>`;
+  }).join('');
+  $('axes').querySelectorAll('.dot').forEach(b=>b.onclick=()=>{S.ratings[b.dataset.ax]=+b.dataset.v;save();drawAxes();drawSummary();});
+}
+function drawSummary(){
+  const exp=expected(S.level), nxt=expected(S.level+1), d=row(levels(),S.level);
+  let at=0,up=0,below=0;
+  AX.forEach((a,i)=>{const c=S.ratings[a.k]??exp[i];if(c>exp[i])up++;else if(c<exp[i])below++;else at++;});
+  $('summary').innerHTML=`<div class="sumline"><span>${esc(name(d[1]))}</span><b>${d[2]}</b></div>
+   <div class="sumline"><span>At level</span><b>${at} of 5</b></div>
+   <div class="sumline"><span>Above level</span><b>${up}</b></div>
+   <div class="sumline"><span>Below level</span><b>${below}</b></div>`;
+  let items='';
+  if(nxt){
+    AX.forEach((a,i)=>{const c=S.ratings[a.k]??exp[i];
+      if(c<nxt[i])items+=`<div class="planitem"><div class="pa">${a.n} · ${c} → ${nxt[i]}</div><div class="pr">${a.r[nxt[i]-1][0]}</div><div class="pd">${esc(a.r[nxt[i]-1][1])}</div></div>`;});
+  }
+  const nd=nxt?row(levels(),S.level+1):null;
+  $('plan').innerHTML=nxt
+    ? `<h3>Gap to ${esc(name(nd[1]))}</h3>${items||'<p class="expect" style="margin-top:9px">Already meets every axis at the next level. The conversation here is about evidence and consistency, not competencies.</p>'}`
+    : `<h3>Top of the map</h3><p class="expect" style="margin-top:9px">No next level on this track. Growth here is scope and range, not a title change.</p>`;
+}
+function planText(){
+  const exp=expected(S.level), nxt=expected(S.level+1), d=row(levels(),S.level);
+  const L=[`${name(d[1])} (${d[2]} · ${d[3]})`,'','Where they are today:'];
+  AX.forEach((a,i)=>{const c=S.ratings[a.k]??exp[i];
+    L.push(`- ${a.n}: ${c} · ${a.r[c-1][0]} (level expects ${exp[i]}${c===exp[i]?', at level':c>exp[i]?', above level':', below level'})`);});
+  if(nxt){const nd=row(levels(),S.level+1);L.push('',`Gap to ${name(nd[1])} (${nd[2]}):`);
+    let any=false;
+    AX.forEach((a,i)=>{const c=S.ratings[a.k]??exp[i];if(c<nxt[i]){any=true;L.push(`- ${a.n} ${c} → ${nxt[i]} · ${a.r[nxt[i]-1][0]}: ${a.r[nxt[i]-1][1]}`);}});
+    if(!any)L.push('- Meets every axis at the next level. Talk about evidence and consistency.');
+  }
+  L.push('','Competencies describe the bar. Evidence of already operating at the next level is what triggers a change.');
+  return L.join('\n');
+}
+
+/* ---------- competencies ---------- */
+function drawComp(){
+  $('comp').innerHTML=AX.map(a=>`<div class="axblock">
+    <div class="axbar"><span class="n">${a.n}</span><span class="lock ${KIND[a.own][1]}">${KIND[a.own][0]}</span></div>
+    <div class="axblurb">${esc(a.bl)}</div>
+    ${a.r.map((r,i)=>`<div class="rung"><div class="num">${i+1}</div><div class="nm">${esc(r[0])}</div><div class="de">${esc(r[1])}</div></div>`).join('')}
+  </div>`).join('');
+}
+
+/* ---------- shell ---------- */
+const VIEWS=[['t-map','v-map','map'],['t-assess','v-assess','assess'],['t-comp','v-comp','competencies']];
+function show(h){
+  const m=VIEWS.find(v=>v[2]===h)||VIEWS[0];
+  VIEWS.forEach(([t,v])=>{$(t).setAttribute('aria-selected',t===m[0]);$(v).hidden=(v!==m[1]);});
+}
+VIEWS.forEach(([t,,h])=>$(t).onclick=()=>{location.hash=h;show(h);});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+$('presets').innerHTML=PRESETS.map(([t,r])=>`<button class="chip" data-t="${esc(t)}" data-r="${esc(r)}" aria-pressed="${S.team===t}">${esc(t)}</button>`).join('');
+$('presets').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+  S.team=b.dataset.t;S.role=b.dataset.r;$('team').value=S.team;$('role').value=S.role;save();redraw();});
+function redraw(){
+  $('presets').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t===S.team&&c.dataset.r===S.role));
+  drawMap();fillLevels();drawAxes();drawSummary();
+}
+$('team').oninput=e=>{S.team=e.target.value;save();redraw();};
+$('role').oninput=e=>{S.role=e.target.value;save();redraw();};
+$('atrack').onchange=e=>{S.track=e.target.value;S.ratings={};fillLevels();S.level=+$('alevel').value;save();drawAxes();drawSummary();};
+$('alevel').onchange=e=>{S.level=+e.target.value;S.ratings={};save();drawAxes();drawSummary();};
+$('reset').onclick=()=>{S.ratings={};save();drawAxes();drawSummary();};
+$('copy').onclick=async()=>{
+  const t=planText();
+  try{await navigator.clipboard.writeText(t);toast('Copied');}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:min(600px,86vw);height:46vh;z-index:30';document.body.appendChild(ta);ta.select();toast('Select and copy, then press Escape');
+    addEventListener('keydown',function k(ev){if(ev.key==='Escape'){ta.remove();removeEventListener('keydown',k);}});}
+};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+
+$('team').value=S.team;$('role').value=S.role;$('atrack').value=S.track;
+redraw();drawComp();show(location.hash.slice(1));
+</script>
